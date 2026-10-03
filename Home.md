@@ -2,7 +2,7 @@
 
 A method for running AI coding agents over a ticket backlog, shipped as a Claude Code plugin. Tickets are shaped for the agent, a cheaper model drafts, scripts run the mechanical checks, a critic reviews what the diff says needs review, and the stronger model only sees what the critic could not close.
 
-On one .NET codebase in September 2026 that took model use from about 13 dollars per change to about 9, at list prices, with no drop in what got caught. Treat the numbers as a shape, not a benchmark. The story behind each rule is in the [README](https://github.com/arnelirobles/lean-agent#readme). This wiki is the reference.
+On one .NET codebase in September 2026 that took model use from about 13 dollars per change to about 9, at list prices, with no drop in what got caught. Treat the numbers as a shape, not a benchmark. The [README](https://github.com/arnelirobles/lean-agent#readme) is the short version. This wiki has the method in full, one page per section, and the reference for what the plugin ships.
 
 ```bash
 claude plugin marketplace add arnelirobles/lean-agent
@@ -15,7 +15,29 @@ claude plugin install lean-agent@lean-agent
 - [The Loop](The-Loop): every step from idea to merged change, in order.
 - [Settings](Settings): every environment variable in one table.
 
-## The method
+## The method, section by section
+
+| Section | Page | In one line |
+| --- | --- | --- |
+| 0 | [Shape the ticket for the agent](Shape-the-Ticket) | Write each ticket so one agent pass finishes it with nothing else to read. |
+| 1 | [Triage inline, no agents](Triage) | Sort the backlog yourself into three tiers and do tier 0 by hand. |
+| 2 | [The cascade](The-Cascade) | A cheap model drafts, a cheap critic reviews, the strong model sees only what stays open. |
+| 3 | [The diff decides whether a critic runs](When-the-Critic-Runs) | Rules over the diff, not the ticket title, decide whether a critic runs. |
+| 4 to 4a | [Scripts, not instructions](Scripts-Not-Instructions) | Mechanical checks live in scripts. Reasoning an agent does twice becomes a script. |
+| 5 to 6 | [Rework and concurrency](Rework-and-Concurrency) | Fixes go back to the agent that wrote the change. At most four changes in flight. |
+| 7 | [Measure every batch](Measure-Every-Batch) | Cost per change and what the critic missed, after every batch. |
+| 8 | [Attack your own method](Attack-Your-Own-Method) | Test the method against real defects before you trust it. |
+| 9 | [Half of what an agent makes is not text](Non-Text-Output) | Gate images and other bytes that text checks cannot read. |
+| 10 | [A check that passes having checked nothing](Checks-That-Check-Nothing) | Make every check fail when it is handed nothing to check. |
+| 11 | [The machine has a ceiling too](Machine-Ceiling) | Queue heavy commands per toolchain and run agent work at the lowest priority. |
+| 12 | [The adversarial critic](Adversarial-Critic) | One agent hunts, a second tries to prove each finding wrong. Repository rules first. |
+| 13 | [Every finding is an interaction](Interaction-Surface) | Look at what the diff touches but did not write, before you push. |
+| 14 | [Cheap drafting works, and it stops short](Cheap-Drafting) | Where a cheaper drafter holds up and where it stops. |
+| 14a to 14h | [Field notes from parallel agents](Field-Notes) | Leftover processes, shared scratchpads, wait loops, stacked pull requests, deploys, rehearsals, local CI, steps for a person. |
+| 15 | [What a reader should observe](What-to-Observe) | The six results to look for, and the two goals that poison themselves. |
+| 16 | [The method improves itself](Self-Improving-Retro) | A scheduled retro that turns the numbers into changes to the method. |
+
+## How the plugin runs it
 
 - [Shaping a Ticket](Shaping-a-Ticket): the seven parts of an agent-ready ticket.
 - [Models and the Cascade](Models-and-the-Cascade): which model runs which step, and how to change it.
