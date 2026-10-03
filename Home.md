@@ -22,7 +22,7 @@ claude plugin install lean-agent@lean-agent
 - [Adversarial Review](Adversarial-Review): the critic, its six questions, hunt and refute.
 - [Review Rules](Review-Rules): how the diff decides whether a critic runs.
 - [Holdout Check](Holdout-Check): proving a test depends on the code it claims to test.
-- [Measuring a Batch](Measuring-a-Batch): cost per change and the review log.
+- [Measuring a Batch](Measuring-a-Batch): cost per change, `lean-stats` and the review log.
 - [Retro](Retro): how the method changes, and who approves it.
 
 ## Reference

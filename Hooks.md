@@ -35,6 +35,8 @@ A `.local`, `.lan` or `.internal` domain counts only when a remote is on github.
 | `lesson-log.py` | After `git commit` | Appends the commit to `.lean/lessons.tsv` when its subject says fix, revert, flaky, silent, gate or regress | `LEAN_SKIP_LESSON_LOG=1` |
 | `pr-merge-blocked.py` | After a failed or refused `gh pr merge` | Points the agent at `pr-blockers.sh` | `LEAN_SKIP_PR_MERGE_BLOCKED=1` |
 
+Every hook records each block or note it gives in the `lean-stats` database: the hook, the outcome, the session id and the working directory, never the command. A failed write is dropped and never touches the tool call. `LEAN_STATS=off` stops it. See [Measuring a Batch](Measuring-a-Batch).
+
 ## The lessons file
 
 `.lean/lessons.tsv` is UTF-8, one commit per line, no header, three tab-separated fields:

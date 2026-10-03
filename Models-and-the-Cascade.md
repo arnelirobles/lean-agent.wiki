@@ -36,6 +36,8 @@ To swap them, or to put a different model in a role, set them in the `env` block
 
 With the defaults, session start prints nothing and the `method` skill tells the agent the roles. With anything else, `mode.py` adds a note naming both models and which agents to start on the cheap one.
 
+Each agent's description carries its role, `lean:<role> <owner/repo>#<pr>`, so `lean-stats` can count cost by role. See [Measuring a Batch](Measuring-a-Batch).
+
 The settings cover the agents a session starts. The session itself runs on whatever `/model` says.
 
 ## The other modes
@@ -57,9 +59,9 @@ When the critic misses something, the fix is a new scripted check, not a more ex
 
 ## What has been measured
 
-Two measurements, both in the README and both from one .NET codebase at list prices in September 2026:
+Two measurements, both in the README and both from one .NET codebase, on runs from September 2026:
 
-- The cascade as a whole took cost per change from about 66 dollars to about 25 (the short version).
+- The cascade as a whole took cost per change from about 13 dollars to about 9, 31% under, at the list prices of 2026-10-02. Before 1.4.0 this said 66 and 25; the cost script counted usage more than once and used old prices. See [Measuring a Batch](Measuring-a-Batch).
 - One comparable task used 342 thousand tokens on the cheaper model against 197 to 493 thousand on the expensive one, in 30 minutes against 1 to 8 hours (section 14). The token count barely moved. The saving is in the rate.
 
 Neither was measured on the current defaults. Run [Measuring a Batch](Measuring-a-Batch) on your own work before you trust a number.

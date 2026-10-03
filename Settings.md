@@ -55,4 +55,6 @@ Rules that follow from the code:
 | `HOLDOUT_TEST_CMD` | `holdout.sh` | `dotnet test --no-build --configuration Release --filter FullyQualifiedName~` | Runs one test class. The test id from the spec is appended. |
 | `HOLDOUT_BASE` | `holdout.sh` | `origin/master` | The base branch for the merge base. |
 | `REVIEW_LOG` | `log-review.sh`, `retro-signals.sh` | `review-log.tsv` | Path of the review log. |
+| `LEAN_DB` | `lean-stats`, every hook, `log-review.sh` | `~/.lean/lean.db` | Path of the `lean-stats` database. |
+| `LEAN_STATS=off` | `lean-stats`, every hook, `log-review.sh` | on | Stops every write to the database. |
 | `ATTEMPTS`, `SLEEP` | `check-deployed-sha.sh` | `20`, `6` | Retry count and seconds between tries. |

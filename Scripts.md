@@ -33,6 +33,7 @@ Most have a `--self-test`. The ones that do not are `asset-provenance.py`, `bump
 | Script | Usage | Does |
 | --- | --- | --- |
 | `bump-version.sh` | `bump-version.sh <new-version> [package-dir]` | Moves a Node package's version in `package.json` and the two lock file fields that belong to it, by path, not by pattern. Does not touch a changelog or a tag. |
+| `lean-stats` | `lean-stats collect\|report\|import-reviews\|log-review ...` | Keeps `~/.lean/lean.db` of tokens by model and role, reviews, merged changes and hook fires, and reports from it. See [Measuring a Batch](Measuring-a-Batch). |
 | `heavy.sh` | `heavy.sh <lane> <command> [args...]` | Runs a heavy command in a shared lane, one command per lane, at the lowest CPU priority. Waits `HEAVY_WAIT` seconds (default 300), then exits 75 and names the processes holding the lane. Linux only. |
 | `pr-blockers.sh` | `pr-blockers.sh <pr> [-R owner/repo]` | Lists every reason a pull request cannot merge in one read-only call. Exit 0 nothing blocking, 1 blockers, 2 a read failed. |
 | `retro-signals.sh` | `retro-signals.sh --since <date> owner/repo ...` | One TSV row per merged pull request. See [Measuring a Batch](Measuring-a-Batch). |

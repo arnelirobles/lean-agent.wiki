@@ -20,7 +20,7 @@ Three rules shape it:
 | 6. Route | Findings go back to the agent that wrote the change, or onto the pull request as review threads. |
 | 7. Record | One line per review with `log-review.sh`. |
 
-Both agents run on the cheap model. See [Models and the Cascade](Models-and-the-Cascade).
+Both agents run on the cheap model, started with the descriptions `lean:hunt <owner/repo>#<pr>` and `lean:refute <owner/repo>#<pr>` so `lean-stats` can tie their cost to the change. See [Models and the Cascade](Models-and-the-Cascade).
 
 ## The six questions
 
@@ -34,6 +34,8 @@ Asked on every review, each answered with the line that proves it.
 6. Does every read-then-write on a shared row name its lock, and every outbound call name its timeout and bound?
 
 Plus the contract question, always: does the change alter what a consumer sees (a route, a field, a status code, stricter validation, a public type or function)?
+
+And the kinds question, always: for each rule in the diff that branches on a type or a value, which kinds can it meet (value type, string, class, interface, abstract class, nullable, a member with a non-null initializer), and was each one checked? The hunter runs the smallest check for every kind the tests do not cover. It was added in 1.3.1 after three defects of one shape reached the review bots in two of three changes: a rule tested with one kind of type and broken on another.
 
 Phrase checklist items as artefacts, not facts. "Did the holdout check run, and is its output on the change" can only be answered by looking. "Was the mutation reverted" can be answered from the description, and for two weeks it was. See [Holdout Check](Holdout-Check).
 
@@ -71,4 +73,4 @@ Run a review bot as well. The bot is good at general correctness patterns. The c
 log-review.sh <repo> <pr> <confirmed> <refuted> <blockers> "<categories>" "<caught elsewhere first>" [pre_push] [ci] [review] [escaped]
 ```
 
-It appends to `review-log.tsv`, or to the path in `REVIEW_LOG`. [Measuring a Batch](Measuring-a-Batch) explains the columns.
+It appends to `review-log.tsv`, or to the path in `REVIEW_LOG`, and writes the same row to the `lean-stats` database. [Measuring a Batch](Measuring-a-Batch) explains the columns.

@@ -5,13 +5,15 @@
 ## 1. Collect facts
 
 ```bash
-REVIEW_LOG=<path to review-log.tsv> retro-signals.sh --since <YYYY-MM-DD> owner/repo ...
+lean-stats collect --since <YYYY-MM-DD> owner/repo ...
+lean-stats report --since <YYYY-MM-DD>
 ```
+
+`report` gives cost per change by model and role, the escalation rate, findings by where they were caught, critic misses, fix rounds and hook fires. A `no data` line is a gap in what was recorded, not a zero, and the retro says so instead of reasoning from it. For the raw row per pull request, run `REVIEW_LOG=<path> retro-signals.sh --since <YYYY-MM-DD> owner/repo ...`.
 
 Also gathered:
 
 - the batch's adversarial review findings, by category;
-- tokens or cost per change, from `workflow-cost.py` for workflow runs;
 - every step that needed a person;
 - anything an agent worked out by reasoning that an earlier agent had also worked out;
 - `.lean/lessons.tsv` in each repository, written by the `lesson-log.py` hook.
