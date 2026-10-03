@@ -2,7 +2,7 @@
 
 A method for running AI coding agents over a ticket backlog, shipped as a Claude Code plugin. Tickets are shaped for the agent, a cheaper model drafts, scripts run the mechanical checks, a critic reviews what the diff says needs review, and the stronger model only sees what the critic could not close.
 
-On one .NET codebase in September 2026 that took model use from about 66 dollars per change to about 25, at list prices, with no drop in what got caught. Treat the numbers as a shape, not a benchmark. The story behind each rule is in the [README](https://github.com/arnelirobles/lean-agent#readme). This wiki is the reference.
+On one .NET codebase in September 2026 that took model use from about 13 dollars per change to about 9, at list prices, with no drop in what got caught. Treat the numbers as a shape, not a benchmark. The story behind each rule is in the [README](https://github.com/arnelirobles/lean-agent#readme). This wiki is the reference.
 
 ```bash
 claude plugin marketplace add arnelirobles/lean-agent
