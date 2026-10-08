@@ -1,6 +1,6 @@
 # Lean agent
 
-A method for running AI coding agents over a ticket backlog, shipped as a Claude Code plugin. Tickets are shaped for the agent, a cheaper model drafts, scripts run the mechanical checks, a critic reviews what the diff says needs review, and the stronger model only sees what the critic could not close.
+A method for running AI coding agents over a ticket backlog, shipped as a Claude Code plugin. Tickets are shaped for the agent, a fast model finds code and runs the gates, a cheaper model drafts, scripts run the mechanical checks, a critic reviews what the diff says needs review, and the stronger model only sees what the critic could not close.
 
 On one .NET codebase in September 2026 that took model use from about 13 dollars per change to about 9, at list prices, with no drop in what got caught. Treat the numbers as a shape, not a benchmark. The [README](https://github.com/arnelirobles/lean-agent#readme) is the short version. This wiki has the method in full, one page per section, and the reference for what the plugin ships.
 
@@ -8,6 +8,18 @@ On one .NET codebase in September 2026 that took model use from about 13 dollars
 claude plugin marketplace add arnelirobles/lean-agent
 claude plugin install lean-agent@lean-agent
 ```
+
+## Why three models
+
+Each step goes to the cheapest model that can do it without losing a defect.
+
+| Model | Runs | List price per million tokens, in and out |
+| --- | --- | --- |
+| Haiku (fast) | finding code, running the gates and pasting their output, collecting the retro's numbers | 0.10 and 0.50 |
+| Sonnet (cheap) | spec review, every draft, the critic's hunt and refute, the first fix round | 2 and 10 |
+| Opus (strong) | a finding not fixed in one round, an unsure answer on core code | 4 and 20 |
+
+Haiku is 20 times cheaper than Sonnet and faster, so work that only reads and reports costs almost nothing. It never answers a yes or no about code: a small model that wrongly throws out a finding drops a real defect with no trace, so the critic stays on Sonnet. The Haiku split has not been measured on a batch yet. `lean-stats report` prints cost by role after one, and `search`, `gate` and `retro` are the Haiku roles. [Models and the Cascade](Models-and-the-Cascade) has the detail.
 
 ## Start here
 
@@ -21,7 +33,7 @@ claude plugin install lean-agent@lean-agent
 | --- | --- | --- |
 | 0 | [Shape the ticket for the agent](Shape-the-Ticket) | Write each ticket so one agent pass finishes it with nothing else to read. |
 | 1 | [Triage inline, no agents](Triage) | Sort the backlog yourself into three tiers and do tier 0 by hand. |
-| 2 | [The cascade](The-Cascade) | A cheap model drafts, a cheap critic reviews, the strong model sees only what stays open. |
+| 2 | [The cascade](The-Cascade) | A fast model reads and reports, a cheap model drafts, a cheap critic reviews, the strong model sees only what stays open. |
 | 3 | [The diff decides whether a critic runs](When-the-Critic-Runs) | Rules over the diff, not the ticket title, decide whether a critic runs. |
 | 4 to 4a | [Scripts, not instructions](Scripts-Not-Instructions) | Mechanical checks live in scripts. Reasoning an agent does twice becomes a script. |
 | 5 to 6 | [Rework and concurrency](Rework-and-Concurrency) | Fixes go back to the agent that wrote the change. At most four changes in flight. |
