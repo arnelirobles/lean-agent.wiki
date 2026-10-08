@@ -1,11 +1,14 @@
 # Models and the Cascade
 
-The method uses two models. The cheap one does the volume. The strong one sees only what the cheap one could not close.
+The method uses three models. The fast one reads and reports. The cheap one does the volume. The strong one sees only what the cheap one could not close.
 
 ## Which model runs which step
 
 | Step | Model |
 | --- | --- |
+| Locate the code a draft or spec review needs | fast |
+| Run the gates and paste their output (preflight, holdout, tests, a CI log) | fast |
+| Retro fact collection (`lean-stats collect` and `report`, `retro-signals.sh`) | fast |
 | Spec review of a bigger ticket | cheap |
 | Draft, every tier | cheap |
 | Critic: hunt, then refute | cheap, two fresh agents |
@@ -14,14 +17,17 @@ The method uses two models. The cheap one does the volume. The strong one sees o
 
 The strong model takes the branch and the critic's list. It does not start over.
 
+The fast model never judges code. A gate agent pastes what the script printed, and a pass or fail is whatever the script said. A small model that wrongly refutes a finding drops a real defect with no trace, so the hunter and the refuter stay on the cheap model. Anything a fast agent cannot answer by quoting output goes to the cheap model.
+
 ## Setting which is which
 
 | Setting | Default |
 | --- | --- |
 | `LEAN_MODEL_CHEAP` | `sonnet` |
 | `LEAN_MODEL_STRONG` | `opus` |
+| `LEAN_MODEL_FAST` | `haiku` |
 
-Both take a Claude Code model alias: `sonnet`, `opus`, `haiku` or `fable`. Claude Code resolves an alias to its current model of that name, so the defaults follow new releases without an edit.
+All three take a Claude Code model alias: `sonnet`, `opus`, `haiku` or `fable`. Claude Code resolves an alias to its current model of that name, so the defaults follow new releases without an edit.
 
 To swap them, or to put a different model in a role, set them in the `env` block of your settings:
 
@@ -34,9 +40,9 @@ To swap them, or to put a different model in a role, set them in the `env` block
 }
 ```
 
-With the defaults, session start prints nothing and the `method` skill tells the agent the roles. With anything else, `mode.py` adds a note naming both models and which agents to start on the cheap one.
+With the defaults, session start prints nothing and the `method` skill tells the agent the roles. With anything else, `mode.py` adds a note naming the models and which agents to start on each. Setting the fast model to the strong one adds a warning that the read-and-report agents now cost the most.
 
-Each agent's description carries its role, `lean:<role> <owner/repo>#<pr>`, so `lean-stats` can count cost by role. See [Measuring a Batch](Measuring-a-Batch).
+Each agent's description carries its role, `lean:<role> <owner/repo>#<pr>`, so `lean-stats` can count cost by role. The fast model's roles are `search`, `gate` and `retro`. See [Measuring a Batch](Measuring-a-Batch).
 
 The settings cover the agents a session starts. The session itself runs on whatever `/model` says.
 
@@ -44,9 +50,9 @@ The settings cover the agents a session starts. The session itself runs on whate
 
 | `LEAN_AGENTS` | `LEAN_MODELS` | What happens |
 | --- | --- | --- |
-| `many` | `mixed` | The method as written. The session starts the drafter and both critic agents on the cheap model, and an escalation agent on the strong one. |
+| `many` | `mixed` | The method as written. The session starts search, gate and retro agents on the fast model, the drafter and both critic agents on the cheap model, and an escalation agent on the strong one. |
 | `many` | `one` | Subagents, all on the session's model. No model override is passed. |
-| `one` | `mixed` | One session, and a session cannot change its own model. The agent says when a step wants the other model. You switch with `/model`, or it carries on. |
+| `one` | `mixed` | One session, and a session cannot change its own model. The fast steps run in the session. The agent says when a step wants the other model. You switch with `/model`, or it carries on. |
 | `one` | `one` | One session, one model. A finding not fixed in one round gets one more round, then goes to you. |
 
 Setting both roles to the same model is the same as having no escalation step, and the session-start note says so.

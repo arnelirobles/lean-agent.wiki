@@ -12,7 +12,7 @@ python3 workflow-cost.py <run-id> --prs 4 --baseline-per-pr 13
 
 Point it at a run directory (`.../subagents/workflows/wf_<id>`) or a bare run id, which it looks up under every project in `~/.claude/projects`. Several runs can be given at once.
 
-Prices are list prices per million tokens in the `PRICES` table in `lib/leanstats.py`, by model version, with 1 hour cache writes counted at their own rate. Edit the table to what you pay. The script imports the table and the transcript reader from `lib/leanstats.py`, so copy both if you use it outside the plugin.
+Prices are list prices per million tokens in the `PRICES` table in `lib/leanstats.py`, by model version, with 1 hour cache writes counted at their own rate. Each message is priced on its own, because Haiku 5.5 charges a higher rate when one request's prompt is over 100,000 tokens; that rate is in `LONG_PROMPT` beside `PRICES`. Edit the table to what you pay. The script imports the table and the transcript reader from `lib/leanstats.py`, so copy both if you use it outside the plugin.
 
 ### The 1.4.0 correction
 
@@ -34,7 +34,7 @@ lean-stats import-reviews review-log.tsv
 
 A line that says `no data` is a gap in what was recorded, not a zero.
 
-An agent is counted by role only when it carries a label, `lean:<role> <owner/repo>#<pr>` (or `@<branch>` before the pull request exists), as its Agent description or as the first line of a workflow prompt. The roles are `draft`, `spec`, `hunt`, `refute` and `escalate`. The `method` and `adversarial-review` skills write the label. Without one the agent is counted as `other`, and the report's last line says what share of tokens that was.
+An agent is counted by role only when it carries a label, `lean:<role> <owner/repo>#<pr>` (or `@<branch>` before the pull request exists), as its Agent description or as the first line of a workflow prompt. The roles are `draft`, `spec`, `hunt`, `refute`, `escalate`, `search`, `gate` and `retro`. The `method` and `adversarial-review` skills write the label. Without one the agent is counted as `other`, and the report's last line says what share of tokens that was.
 
 `LEAN_DB` moves the file and `LEAN_STATS=off` stops every write. Nothing leaves the machine. No prompt text, code or command line is stored: tokens, model, role, repository and change only.
 

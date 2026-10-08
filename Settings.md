@@ -12,14 +12,16 @@ Every setting is an environment variable. Set it in the `env` block of your Clau
 | `LEAN_MODELS` | `mixed`, `one` | `mixed` | `one` keeps every step on the session's model: no cheap drafter and no escalation. A finding not fixed in one round gets one more round, then goes to you. |
 | `LEAN_MODEL_CHEAP` | `sonnet`, `opus`, `haiku`, `fable` | `sonnet` | The model that drafts, runs the spec review, and runs the critic's hunt and refute. |
 | `LEAN_MODEL_STRONG` | `sonnet`, `opus`, `haiku`, `fable` | `opus` | The model that takes a finding not fixed in one round, or an unsure tier 2 answer. |
+| `LEAN_MODEL_FAST` | `sonnet`, `opus`, `haiku`, `fable` | `haiku` | The model for agents that read and report: code search, running the gates, the retro's fact collection. It never judges code. |
 
 Rules that follow from the code:
 
 - Values are trimmed and lowercased, so ` One ` is `one`.
 - An unknown value prints a warning and falls back to the default.
-- The two model settings take Claude Code model aliases, not full model ids. `claude-opus-5-5` is rejected with a warning.
-- The two model settings are ignored with `LEAN_MODELS=one`.
-- Setting both model settings to the same model leaves no escalation step. The note says so.
+- The model settings take Claude Code model aliases, not full model ids. `claude-opus-5-5` is rejected with a warning.
+- The model settings are ignored with `LEAN_MODELS=one`.
+- Setting `LEAN_MODEL_CHEAP` and `LEAN_MODEL_STRONG` to the same model leaves no escalation step. The note says so.
+- Setting `LEAN_MODEL_FAST` to the strong model, while the cheap one differs, prints a warning that the read-and-report agents now cost the most.
 - `LEAN_AGENTS=one` with `LEAN_MODELS=mixed`: a session cannot change its own model, so the cheap draft and the escalation happen only when you switch with `/model`. The agent says when a step wants the other model and carries on if you do not switch.
 
 [Models and the Cascade](Models-and-the-Cascade) lists which step uses which model.

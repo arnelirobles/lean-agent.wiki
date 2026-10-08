@@ -36,7 +36,8 @@ Settings go in the `env` block of your Claude Code settings file. None are requi
 {
   "env": {
     "LEAN_MODEL_CHEAP": "sonnet",
-    "LEAN_MODEL_STRONG": "opus"
+    "LEAN_MODEL_STRONG": "opus",
+    "LEAN_MODEL_FAST": "haiku"
   }
 }
 ```
