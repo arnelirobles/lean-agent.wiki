@@ -24,6 +24,13 @@
 - 15. [What a reader should observe](What-to-Observe)
 - 16. [The method improves itself](Self-Improving-Retro)
 
+**Brain and the test queue**
+- [Brain](Brain)
+- [Test Queue](Test-Queue)
+- [Remote Lanes](Remote-Lanes)
+- [Brain MCP](Brain-MCP)
+- [Lean Brain Extension](Lean-Brain-Extension)
+
 **How the plugin runs it**
 - [Shaping a Ticket](Shaping-a-Ticket)
 - [Models and the Cascade](Models-and-the-Cascade)

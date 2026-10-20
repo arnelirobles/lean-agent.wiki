@@ -34,11 +34,20 @@ Most have a `--self-test`. The ones that do not are `asset-provenance.py`, `bump
 | --- | --- | --- |
 | `bump-version.sh` | `bump-version.sh <new-version> [package-dir]` | Moves a Node package's version in `package.json` and the two lock file fields that belong to it, by path, not by pattern. Does not touch a changelog or a tag. |
 | `lean-stats` | `lean-stats collect\|report\|import-reviews\|log-review ...` | Keeps `~/.lean/lean.db` of tokens by model and role, reviews, merged changes and hook fires, and reports from it. See [Measuring a Batch](Measuring-a-Batch). |
-| `heavy.sh` | `heavy.sh <lane> <command> [args...]` | Runs a heavy command in a shared lane, one command per lane, at the lowest CPU priority. Waits `HEAVY_WAIT` seconds (default 300), then exits 75 and names the processes holding the lane. Linux only. |
+| `heavy.sh` | `heavy.sh <lane> <command> [args...]`, `heavy.sh status <lane>` | Runs a heavy command in a shared lane, one command per lane, at the lowest CPU priority. Waits `HEAVY_WAIT` seconds (default 300), then exits 75 and names the processes holding the lane. `status` prints free, or busy and the holders (exit 0 free, 1 busy). With `HEAVY_STALL` it stops a command that shows no test progress and exits 76. Uses `flock` on Linux and a Python lock helper elsewhere, so it runs on macOS. |
 | `pr-blockers.sh` | `pr-blockers.sh <pr> [-R owner/repo]` | Lists every reason a pull request cannot merge in one read-only call. Exit 0 nothing blocking, 1 blockers, 2 a read failed. |
 | `retro-signals.sh` | `retro-signals.sh --since <date> owner/repo ...` | One TSV row per merged pull request. See [Measuring a Batch](Measuring-a-Batch). |
 | `sync-default.sh` | `sync-default.sh [--no-restore]` | Refuses a dirty tree, merges the default branch, lists conflicts, then runs a locked restore for each lock file present. Never resets, stashes or checks out files. |
 | `workflow-cost.py` | `workflow-cost.py <run-id> [--prs N] [--baseline-per-pr USD]` | Cost per change for a workflow run. See [Measuring a Batch](Measuring-a-Batch). |
+
+## Brain and test queue
+
+| Script | Usage | Does |
+| --- | --- | --- |
+| `brain` | `brain add\|list\|show\|close\|reopen\|resume\|stats\|export\|session\|answers\|run-add\|queue ...` | A local list of what went wrong and is not fixed yet, shared by every session on the machine, plus the test queue. One SQLite file, `LEAN_BRAIN_DB`. Exit 0 on success, 1 with a message on stderr for a bad id or state, 2 for a usage error. See [Brain](Brain). |
+| `brain-mcp` | Started by Claude Code from the plugin's `mcpServers` entry | An MCP server over stdio that runs `brain` for a session. It does not expose `queue next` or `queue finish`. See [Brain MCP](Brain-MCP). |
+| `test-phase` | `test-phase [PLAN] [--cycle C] [--lane L] [--stall S] [--run-dir D] [--project NAME] [--branch B]` | Drains the test queue once, in the `heavy.sh` lane, and files failures in brain as real, flaky or unverified. A second drainer says so and exits 0. Exit 0 when nothing real failed and no job was cancelled, 1 otherwise. See [Test Queue](Test-Queue). |
+| `lean_remote.py` | Not run by hand | The code `test-phase` calls to run a job on an SSH host: config, preflight, copy, command, cleanup. Only `--self-test` is a command. See [Remote Lanes](Remote-Lanes). |
 
 ## Lanes for heavy.sh
 

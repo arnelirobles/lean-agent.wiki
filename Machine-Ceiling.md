@@ -60,3 +60,5 @@ as reliable as your knowledge of every process that can become its holder.
 ---
 
 Previous: [A check that passes having checked nothing](Checks-That-Check-Nothing)  |  [Home](Home)  |  Next: [The adversarial critic](Adversarial-Critic)
+
+The plugin does this for tests with the [Test Queue](Test-Queue): agents enqueue, and one drainer runs one heavy job at a time through `heavy.sh`.

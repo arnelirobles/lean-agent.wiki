@@ -18,7 +18,12 @@ That gives you:
 | `/lean-agent:adversarial-review` | The critic. See [Adversarial Review](Adversarial-Review). |
 | `/lean-agent:lean-retro` | The retro. See [Retro](Retro). |
 | `bin/` | Every script on the agent's PATH while the plugin is enabled. See [Scripts](Scripts). |
+| `brain` | A local SQLite list of what is open: failures, deferred minors, questions, blockers, running agents, plus the test queue. See [Brain](Brain). |
+| `test-phase` | Drains the test queue one job at a time, on this machine and on any remote hosts. See [Test Queue](Test-Queue) and [Remote Lanes](Remote-Lanes). |
+| `brain` MCP server | `bin/brain-mcp`, registered by the plugin, gives a session brain as tools. See [Brain MCP](Brain-MCP). |
 | Hooks | Three that block, the rest add a note. See [Hooks](Hooks). |
+
+The Lean Brain VS Code extension is separate. It shows the brain database and the queue in the editor. See [Lean Brain Extension](Lean-Brain-Extension).
 
 ## Updating
 
@@ -71,3 +76,10 @@ These live in your repository, not in the plugin.
 | `.lean/top-level-md.allow` | `check-top-level-md.sh`, one allowed root Markdown name per line. |
 | `docs/review-rules.md` or `.claude/review-rules.md` | The critic. `skills/adversarial-review/review-rules.example.md` shows the shape. |
 | `.lean/lessons.tsv` | Written by `lesson-log.py`, read by the retro. Kept out of commits through `.git/info/exclude`. |
+
+## Per-machine files
+
+| File | Used by |
+| --- | --- |
+| `~/.local/share/lean/brain.db` | `brain`, `test-phase`, `brain-mcp` and the extension. Move it with `LEAN_BRAIN_DB`. |
+| `~/.config/lean/remotes.ini` | `test-phase`, to drain the queue on SSH hosts. See [Remote Lanes](Remote-Lanes). |

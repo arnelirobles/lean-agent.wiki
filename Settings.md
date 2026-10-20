@@ -40,6 +40,8 @@ Rules that follow from the code:
 | `LEAN_SKIP_DOCS_CONTAINERS=1` | `docs-containers.py` |
 | `LEAN_SKIP_LESSON_LOG=1` | `lesson-log.py` |
 | `LEAN_SKIP_PR_MERGE_BLOCKED=1` | `pr-merge-blocked.py` |
+| `LEAN_BRAIN_RESUME=off` | `brain-resume.py`, the open items digest at session start |
+| `LEAN_SESSION_ENV=off` | `session-env.py`, the session id for brain items and answers |
 
 [Hooks](Hooks) says what each one checks.
 
@@ -51,7 +53,11 @@ Rules that follow from the code:
 | `LEAN_ALLOW_WIDE_CHARS=1` | `style-scan` | off | Skips the check for characters at or above U+2000, for text in other scripts. |
 | `LEAN_NO_PYYAML=1` | `check-workflow-keys.py` | off | Uses the built-in indentation detector even when PyYAML is installed. |
 | `LEAN_SYNC_DRY_RESTORE=1` | `sync-default.sh` | off | Prints the restore commands and does not run them. |
-| `HEAVY_WAIT` | `heavy.sh` | `300` | Seconds to wait for a lane before exit 75. |
+| `HEAVY_WAIT` | `heavy.sh` | `300` | Seconds to wait for a lane before exit 75. `test-phase` sets `3600` unless you set it. |
+| `HEAVY_STALL` | `heavy.sh` | off | Seconds without new test progress before the command is stopped (exit 76). `test-phase` sets it from `--stall`. |
+| `HEAVY_PROGRESS` | `heavy.sh` | dotnet's `[+N/xM/?K]` counter and lines starting `passed` or `failed` | A Python regex for what counts as progress. |
+| `HEAVY_TIMING_FILE` | `heavy.sh` | unset | A file that gets the seconds the command waited for the lane. |
+| `HEAVY_BACKEND=python` | `heavy.sh` | `flock` on Linux with util-linux, else `python` | Forces the Python lock helper on Linux. Used by the self-test. |
 | `HEAVY_LOCK_DIR` | `heavy.sh` | `/tmp/heavy-locks` | Where the lane lock files live. Every agent has to agree on it. |
 | `HOLDOUT_BUILD_CMD` | `holdout.sh` | `dotnet build --configuration Release --no-restore` | The build command. |
 | `HOLDOUT_TEST_CMD` | `holdout.sh` | `dotnet test --no-build --configuration Release --filter FullyQualifiedName~` | Runs one test class. The test id from the spec is appended. |
@@ -60,3 +66,20 @@ Rules that follow from the code:
 | `LEAN_DB` | `lean-stats`, every hook, `log-review.sh` | `~/.lean/lean.db` | Path of the `lean-stats` database. |
 | `LEAN_STATS=off` | `lean-stats`, every hook, `log-review.sh` | on | Stops every write to the database. |
 | `ATTEMPTS`, `SLEEP` | `check-deployed-sha.sh` | `20`, `6` | Retry count and seconds between tries. |
+
+## Brain and test queue settings
+
+| Setting | Used by | Default | What it does |
+| --- | --- | --- | --- |
+| `LEAN_BRAIN_DB` | `brain`, `brain-mcp`, `test-phase`, the brain hooks, the VS Code extension | `~/.local/share/lean/brain.db` | Path of the brain database. See [Brain](Brain). |
+| `LEAN_SESSION_ID`, `LEAN_SESSION_CWD` | `brain add`, `brain-mcp` | set by `session-env.py` | The session and folder stored on an item, so an answer can find its session. Not meant to be set by hand. |
+| `LEAN_TEST_PHASE_DIR` | `test-phase` | `~/.local/share/lean/test-phase` | Where each drain writes its run folder and logs. |
+| `TEST_PHASE_RUNNER` | `test-phase` | detected | `mtp` or `vstest`. Overrides detection of the test runner. |
+| `TEST_PHASE_DOTNET_ARGS` | `test-phase` | empty | Extra `dotnet` arguments for every job, split like a shell line. |
+| `TEST_PHASE_STALL` | `test-phase` | `600` | Default for `--stall`, in seconds. `0` is off. |
+| `TEST_PHASE_REMOTES=off` | `test-phase`, `lean_remote.py` | on | Turns every remote lane off. |
+| `TEST_PHASE_REMOTES_FILE` | `test-phase`, `lean_remote.py`, the VS Code extension | `~/.config/lean/remotes.ini` | The remote lanes config. See [Remote Lanes](Remote-Lanes). |
+| `TEST_PHASE_REST` | `test-phase` | `600` | Seconds a remote lane rests after a host, connection or copy failure. |
+| `BRAIN_MCP_ARGV_LOG` | `brain-mcp` | unset | Appends the arguments of every `brain` call to this file. The self-test uses it. See [Brain MCP](Brain-MCP). |
+
+`CLAUDE_SCRATCHPAD` is read, not set, by `scratchpad-root.py`: a directory it treats like a scratchpad root.

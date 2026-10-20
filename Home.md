@@ -49,6 +49,16 @@ Haiku is 20 times cheaper than Sonnet and faster, so work that only reads and re
 | 15 | [What a reader should observe](What-to-Observe) | The six results to look for, and the two goals that poison themselves. |
 | 16 | [The method improves itself](Self-Improving-Retro) | A scheduled retro that turns the numbers into changes to the method. |
 
+## Brain and the test queue
+
+Agents lose what they knew when the context compacts, and they wait badly. Brain is one local SQLite file that holds what is still open (test failures, deferred minors, questions for you, blockers, running agents) and the test queue. A session queues a test job and ends its turn; one drainer runs the jobs, on this machine and on SSH hosts, and writes the failures back.
+
+- [Brain](Brain): the items, `brain resume` after a compaction, and how a question you answer goes back to the session that asked.
+- [Test Queue](Test-Queue): `brain queue add`, the `test-phase` drainer, tiers, reruns, stalls, and what lands in brain.
+- [Remote Lanes](Remote-Lanes): drain the queue on SSH hosts in capped containers.
+- [Brain MCP](Brain-MCP): brain as tools for a Claude session, and what they refuse.
+- [Lean Brain Extension](Lean-Brain-Extension): the VS Code dashboard over brain and the queue.
+
 ## How the plugin runs it
 
 - [Shaping a Ticket](Shaping-a-Ticket): the seven parts of an agent-ready ticket.

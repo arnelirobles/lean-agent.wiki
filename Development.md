@@ -4,12 +4,14 @@
 
 | Path | Holds |
 | --- | --- |
-| `.claude-plugin/` | `plugin.json` (name and version) and `marketplace.json` |
+| `.claude-plugin/` | `plugin.json` (name, version and the `brain` MCP server) and `marketplace.json` |
 | `skills/` | `method`, `shape-ticket`, `adversarial-review`, `lean-retro` |
 | `hooks/` | `hooks.json` and one Python file per hook |
-| `lib/` | `hookkit.py` (shared hook plumbing) and `house_style.py` (the slop and attribution lists) |
+| `lib/` | `hookkit.py` (shared hook plumbing), `house_style.py` (the slop and attribution lists), `leanstats.py` and `heavy_lock.py` (the lane lock) |
 | `bin/` | The scripts. Linked at the repository root. |
 | `examples/`, `templates/` | A starting rules file and the stale pull request workflow |
+| `vscode/` | The [Lean Brain Extension](Lean-Brain-Extension), with its own vitest tests |
+| `docs/` | `remote-lane.md` and the specs and plans |
 | `tests/run-all.sh` | Runs every self-test |
 
 ## Tests
@@ -27,7 +29,16 @@ It does four things:
 
 A script opts in by handling `--self-test`. The runner finds scripts by that string, so a new hook or script is covered without editing the runner. Exit code 77 from a self-test means this machine cannot run it, and counts as skipped.
 
-CI runs `tests/run-all.sh` on Ubuntu for every pull request and every push to `main`.
+CI runs `tests/run-all.sh` on Ubuntu for every pull request and every push to `main`. It fetches the tags, since step 2 compares against the version's tag.
+
+`run-all.sh` does not run the extension's tests. In `vscode/`:
+
+```bash
+npm ci
+npm test
+```
+
+`npm test` runs vitest. `npm run typecheck` runs `tsc --noEmit`. The extension has its own version in `vscode/package.json`, separate from the plugin's, and the version check in `run-all.sh` does not cover `vscode/`.
 
 ## Versioning
 
@@ -41,7 +52,7 @@ Step 2 of the tests is what enforces step 1.
 
 ## Platforms
 
-Hooks and scripts run on Linux and on macOS's stock bash 3.2. `heavy.sh` is the exception: it needs util-linux `flock` and `/proc`, and on macOS its self-test reports as skipped.
+Hooks and scripts run on Linux and on macOS's stock bash 3.2. `heavy.sh` uses util-linux `flock` on Linux and a Python lock helper (`lib/heavy_lock.py`) elsewhere, and its self-test runs the Python path everywhere and `flock` on Linux. It reports skipped (77) only when a machine has neither `python3` nor `flock`.
 
 Hooks need Python 3.9 or newer and use only the standard library.
 
